@@ -7,7 +7,6 @@
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', panels[i].id);
     panels[i].setAttribute('role', 'tabpanel');
-    panels[i].tabIndex = 0;
   });
   const activate = () => {
     const chosen = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
