@@ -150,6 +150,58 @@
     updateSize();
   }
   const fontItems = [...document.querySelectorAll('.font-item')];
+  // Offer comparison only after the actual face has loaded. Keep the pinned
+  // sample outside the filtered results, on the same size and text controls.
+  const pinned = document.querySelector('#pinned-face');
+  let selected;
+  function selectFace(button) {
+    if (selected) {
+      selected.setAttribute('aria-pressed', 'false');
+      selected.textContent = 'Pin';
+    }
+    selected = button;
+    pinned.hidden = !button;
+    if (!button) return;
+    const item = button.closest('.font-item');
+    const original = item.querySelector('.font-preview');
+    const preview = pinned.querySelector('.font-preview');
+    preview.style.fontFamily = original.style.fontFamily;
+    preview.textContent = original.textContent;
+    pinned.querySelector('strong').textContent = item.querySelector('h2').textContent;
+    button.setAttribute('aria-pressed', 'true');
+    button.textContent = 'Pinned';
+  }
+  if (pinned) {
+    const toolbar = pinned.parentElement;
+    pinned.querySelector('button').addEventListener('click', () => {
+      selectFace(null);
+      document.querySelector('#sample').focus({ preventScroll: true });
+    });
+    const measure = () => {
+      const height = toolbar.offsetHeight;
+      toolbar.classList.toggle('in-flow', height > window.innerHeight * .4);
+      panels[0].style.setProperty('--bar-height', height + 'px');
+    };
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(toolbar);
+    else toolbar.classList.add('in-flow');
+    window.addEventListener('resize', measure);
+  }
+  function offerPin(item) {
+    if (!pinned || item.querySelector('.pin-face')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pin-face';
+    button.textContent = 'Pin';
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Pin ' + item.querySelector('h2').textContent + ' for comparison');
+    button.addEventListener('click', () => {
+      selectFace(selected === button ? null : button);
+      if (button.getBoundingClientRect().top < pinned.parentElement.getBoundingClientRect().bottom) {
+        button.scrollIntoView({block: 'center'});
+      }
+    });
+    item.querySelector('header').insertBefore(button, item.querySelector('nav'));
+  }
   const loadFont = async item => {
     if (item.dataset.fontStatus === 'loading' || item.dataset.fontStatus === 'loaded') return;
     item.dataset.fontStatus = 'loading';
@@ -159,6 +211,7 @@
       document.fonts.add(font);
       item.querySelector('.font-preview').style.fontFamily = `"${item.dataset.fontFamily}",${item.dataset.fontFallback}`;
       item.dataset.fontStatus = 'loaded';
+      offerPin(item);
     } catch {
       item.dataset.fontStatus = 'error';
       item.querySelector('.font-preview').title = 'Font could not load. Use the download link to get the font file.';

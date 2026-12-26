@@ -184,3 +184,35 @@
 }
 
 @media print { #font-groups { display:none; } }
+
+/* A reference remains legible while a different family is in view. */
+.pin-face, #remove-pin {
+  display:inline-flex; align-items:center; gap:.38rem;
+  margin:0; padding:0; min-height:1.5rem; border:0; background:none;
+  color:var(--muted-strong); font:var(--text-ui)/1.35 var(--ui); cursor:pointer;
+}
+.pin-face { margin-right:auto; }
+.pin-face::before {
+  content:""; width:.66rem; height:.9rem; background:currentColor;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%,0 0,12% 10%,12% 83%,50% 62%,88% 83%,88% 10%,12% 10%,0 0);
+}
+.pin-face[aria-pressed="true"]::before { clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%); }
+.pin-face[aria-pressed="true"], .pin-face:hover, #remove-pin:hover { color:var(--blue); }
+#pinned-face:not([hidden]) {
+  flex:1 0 100%; min-width:0; display:grid;
+  align-items:center; gap:.35rem 1.4rem;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  border-top:1px solid var(--line); margin-top:.45rem; padding-top:.7rem;
+}
+#pinned-name { color:var(--blue); font:700 1.05rem/1.35 var(--display); }
+#remove-pin { text-decoration:underline; text-underline-offset:.2em; grid-column:3; }
+#pinned-face .font-preview { grid-area:1 / 2; margin:0; color:var(--ink); }
+.specimen-controls.in-flow { position:static; }
+@media (min-width:52rem) and (min-height:35rem) {
+  .font-item :is(a, button) { scroll-margin-top:calc(var(--bar-height, 5rem) + 1.5rem); }
+  #fonts:has(.specimen-controls:not(.in-flow)) .font-item:focus-within { scroll-margin-top:var(--bar-height); }
+}
+@media (max-width:56rem) {
+  #pinned-face .font-preview { grid-area:2 / 1 / auto / -1; }
+}
+@media print { .pin-face { display:none; } }
