@@ -18,12 +18,15 @@
     dropcaps: 'Find an alphabet by name',
   };
   const searches = new Map();
+  const groups = document.querySelector('#font-groups');
   let active;
+  let fontGroup = '';
   function showMatches() {
     const search = searches.get(active);
     const terms = filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     search.query = filter.value;
-    if (!terms.length && !search.items) {
+    const group = active.id === 'fonts' && fontGroup;
+    if (!group && !terms.length && !search.items) {
       status.textContent = '';
       return;
     }
@@ -34,16 +37,26 @@
     });
     let count = 0;
     for (const { item, key } of search.items) {
-      item.hidden = !terms.every(term => key.includes(term));
+      item.hidden = (group && item.dataset.group !== group) || !terms.every(term => key.includes(term));
       if (!item.hidden) count++;
     }
-    status.textContent = !terms.length ? '' : count === 0 ? 'No matches. Try another name.' :
+    status.textContent = !terms.length && (!group || count) ? '' :
+      !count && group ? 'No matches in this style. Try All fonts or another name.' :
+      !count ? 'No matches. Try another name.' :
       count === 1 ? '1 match' : count.toLocaleString() + ' matches';
   }
   if (filter) {
     panels.forEach(panel => searches.set(panel, { query: '' }));
     filter.addEventListener('input', showMatches);
     filter.hidden = false;
+    if (groups) {
+      groups.hidden = false;
+      groups.addEventListener('change', event => {
+        fontGroup = event.target.value;
+        showMatches();
+      });
+      fontGroup = groups.querySelector(':checked').value;
+    }
   }
   // Show one enlarged copy outside the grid. Downloads and accessible names
   // stay on the original links, including when the user has no script.
