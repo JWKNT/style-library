@@ -10,7 +10,7 @@ for s in sets:
     letters=''.join(f'<li><a href="assets/Dropcaps/{slug}/{c}.svg" download="{slug}-{c}.svg" aria-label="Download {name} {c} SVG"><img src="assets/Dropcaps/{slug}/{c}.svg" alt="" width="120" height="120" loading="lazy" decoding="async"><span>{c}</span></a></li>' for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
     files=' '.join(s['download_files'])
     cards.append(f'<article class="dropcap-set" id="dropcap-{slug}"><header><h2>{name}</h2><button type="button" class="dropcap-zip" data-set="{slug}" data-files="{html.escape(files,quote=True)}" aria-label="Download {name} alphabet ZIP">ZIP</button></header><ul class="dropcap-grid" aria-label="{name} alphabet">{letters}</ul><p class="dropcap-status" role="status" aria-live="polite"></p></article>')
-section='<section id="dropcaps" aria-labelledby="tab-dropcaps" hidden>'+''.join(cards)+'</section>'
+section='<section id="dropcaps" aria-labelledby="tab-dropcaps">'+''.join(cards)+'</section>'
 p=(R/'index.html').read_text()
 p=p.replace('<button disabled type="button">Dropcaps</button>', '<a href="#dropcaps" id="tab-dropcaps">Dropcaps</a>')
 p=re.sub(r'<section id="dropcaps".*?</section>','',p,flags=re.S)

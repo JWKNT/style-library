@@ -38,6 +38,8 @@ Run `python tools/build-icons.py` only when the icon manifest changes.
 Run `npm test` for asset, preservation, and interface behavior checks.
 Run `python tools/validate-fonts.py` for cmap, outline, bounds, file-format, and raster checks.
 
+On desktop, two columns show the same sample in adjacent typefaces. Each tab remembers its own filter until the page reloads. Search for font and alphabet names or for icon names and IDs. Without scripts, all three collections remain in the document.
+
 The page loads a webfont when its preview approaches the viewport.
 The shared preview field also updates fonts that have not loaded yet.
 The original font files and complete icon wall have byte-preservation tests.

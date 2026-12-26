@@ -7,17 +7,25 @@ function setup({observer=true}={}){
  const handlers=new Map();
  const element=(props={})=>({hidden:false,tabIndex:0,attrs:{},...props,setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){const a=this.events??={};(a[k]??=[]).push(fn);},focus(){document.activeElement=this;}});
  const tabs=[element({hash:'#fonts'}),element({hash:'#icons'}),element({hash:'#dropcaps'})];
- const panels=[element({id:'fonts'}),element({id:'icons'}),element({id:'dropcaps'})];const bar=element();const sample=element();
+ const panels=[element({id:'fonts'}),element({id:'icons'}),element({id:'dropcaps'})];const bar=element();const sample=element(), filter=element(), status=element();
+ const examples=[['Wrenfold Text','Wrenfold Display'],['i0063: Ruffle','i0901: City bus'],['Thornwood']];
+ panels.forEach((panel,i)=>{
+   panel.items=examples[i].map(name=>element({querySelector(selector){
+     if (selector==='h2') return i===1 ? null : {textContent:name};
+     return {getAttribute:()=>`Download ${name} SVG`};
+   }}));
+   panel.querySelectorAll=()=>panel.items;
+ });
  const items=Array.from({length:100},(_,i)=>element({dataset:{fontFamily:`Family ${i}`,fontUrl:`assets/Webfonts/font${i}.woff2`,fontFallback:'serif'},preview:{style:{},textContent:''},querySelector(){return this.preview;},getBoundingClientRect(){return {top:i*200,bottom:i*200+180};}}));
  const fontSet=[];const requested=[];let onIntersection;const observed=new Set();
- const document={activeElement:tabs[0],fonts:{add(f){fontSet.push(f);}},querySelector(s){return ({'.tabs':bar,'#fonts':panels[0],'#icons':panels[1],'#dropcaps':panels[2],'#sample':sample})[s];},querySelectorAll(s){return ({'.tabs a':tabs,'.font-item':items,'.font-preview':items.map(i=>i.preview)})[s];}};
+ const document={activeElement:tabs[0],fonts:{add(f){fontSet.push(f);}},querySelector(s){return ({'.tabs':bar,'#find-asset':filter,'#matches':status,'#fonts':panels[0],'#icons':panels[1],'#dropcaps':panels[2],'#sample':sample})[s];},querySelectorAll(s){return ({'.tabs a':tabs,'.font-item':items,'.font-preview':items.map(i=>i.preview)})[s];}};
  const location={hash:''};const window={innerHeight:800,addEventListener(k,fn){handlers.set(k,fn);}};
  class IO{constructor(fn){onIntersection=fn;}observe(x){observed.add(x);}unobserve(x){observed.delete(x);}}
  class FontFace{constructor(family,url){this.family=family;this.url=url;}async load(){requested.push(this.url);return this;}}
  if(observer)window.IntersectionObserver=IO;
  const context={document,window,location,FontFace,IntersectionObserver:IO,requestAnimationFrame(fn){queueMicrotask(fn);},history:{replaceState(a,b,hash){location.hash=hash;},pushState(a,b,hash){location.hash=hash;}}};
  vm.runInNewContext(script,context);
- return {items,tabs,panels,bar,sample,document,location,requested,fontSet,observed,intersect:(index)=>onIntersection([{target:items[index],isIntersecting:true}])};
+ return {items,tabs,panels,bar,sample,filter,status,document,location,requested,fontSet,observed,intersect:(index)=>onIntersection([{target:items[index],isIntersecting:true}])};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test('font requests wait for an intersecting preview and load once',async()=>{
@@ -45,4 +53,32 @@ test('font loading is script-controlled with a no-script CSS fallback',async()=>
  assert.doesNotMatch(page.replace(/<noscript>.*?<\/noscript>/gs,''),/rel="stylesheet" href="assets\/Webfonts\/fonts.css/);
  assert.match(script,/IntersectionObserver/);assert.match(script,/new FontFace/);
  assert.match(page,/data-font-family=/);assert.match(page,/data-font-url=/);
+});
+
+test('each tab keeps its own search and clears unmatched items on reset',()=>{
+ const {filter,status,tabs,panels}=setup();
+ function find(text) { filter.value=text; filter.events.input[0](); }
+ function choose(i) { tabs[i].events.click[0]({preventDefault(){}}); }
+ find('Wrenfold');
+ assert.equal(status.textContent,'2 matches');
+ choose(1);
+ assert.equal(filter.value,'');
+ assert.equal(filter.attrs['aria-controls'],'icons');
+ find('i0063');
+ assert.deepEqual(panels[1].items.map(item=>item.hidden),[false,true]);
+ find('bus CITY');
+ assert.deepEqual(panels[1].items.map(item=>item.hidden),[true,false]);
+ choose(2);
+ find('missing');
+ assert.match(status.textContent,/No matches/);
+ find('');
+ assert.equal(status.textContent,'');
+ assert.equal(panels[2].items[0].hidden,false);
+ choose(0);
+ assert.equal(filter.value,'Wrenfold');
+ choose(1);
+ assert.equal(filter.value,'bus CITY');
+ assert.equal(status.textContent,'1 match');
+ find('');
+ assert.ok(panels[1].items.every(item=>!item.hidden));
 });

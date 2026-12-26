@@ -8,8 +8,53 @@
     tab.setAttribute('aria-controls', panels[i].id);
     panels[i].setAttribute('role', 'tabpanel');
   });
+  // The three tabs have independent searches. Build the index for a tab only
+  // on its first query, using the existing names and download labels.
+  const filter = document.querySelector('#find-asset');
+  const status = document.querySelector('#matches');
+  const prompts = {
+    fonts: 'Find a font by name',
+    icons: 'Find an icon by name or ID',
+    dropcaps: 'Find an alphabet by name',
+  };
+  const searches = new Map();
+  let active;
+  function showMatches() {
+    const search = searches.get(active);
+    const terms = filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    search.query = filter.value;
+    if (!terms.length && !search.items) {
+      status.textContent = '';
+      return;
+    }
+    search.items ??= [...active.querySelectorAll('.font-item, .icon-item, .dropcap-set')].map(item => {
+      const name = item.querySelector('h2')?.textContent ??
+        item.querySelector('a').getAttribute('aria-label').replace(/^Download | SVG$/g, '');
+      return { item, key: name.toLowerCase() };
+    });
+    let count = 0;
+    for (const { item, key } of search.items) {
+      item.hidden = !terms.every(term => key.includes(term));
+      if (!item.hidden) count++;
+    }
+    status.textContent = !terms.length ? '' : count === 0 ? 'No matches. Try another name.' :
+      count === 1 ? '1 match' : count.toLocaleString() + ' matches';
+  }
+  if (filter) {
+    panels.forEach(panel => searches.set(panel, { query: '' }));
+    filter.addEventListener('input', showMatches);
+    filter.hidden = false;
+  }
   const activate = () => {
     const chosen = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
+    active = panels[chosen];
+    if (filter) {
+      filter.value = searches.get(active).query;
+      filter.placeholder = prompts[active.id];
+      filter.setAttribute('aria-label', prompts[active.id]);
+      filter.setAttribute('aria-controls', active.id);
+      showMatches();
+    }
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === chosen));
       tab.tabIndex = i === chosen ? 0 : -1;
@@ -33,7 +78,7 @@
   window.addEventListener('hashchange', activate);
   window.addEventListener('popstate', activate);
   document.querySelector('#sample').addEventListener('input', event => {
-    document.querySelectorAll('.font-preview').forEach(preview => { preview.textContent = event.target.value; });
+    document.querySelectorAll('.font-preview').forEach(preview => { preview.textContent = event.target.value || event.target.defaultValue; });
   });
   const fontItems = [...document.querySelectorAll('.font-item')];
   const loadFont = async item => {
@@ -64,6 +109,7 @@
     const loadVisible = () => {
       if (document.querySelector('#fonts').hidden) return;
       fontItems.forEach(item => {
+        if (item.hidden) return;
         const bounds = item.getBoundingClientRect();
         if (bounds.bottom >= -350 && bounds.top <= window.innerHeight + 350) loadFont(item);
       });
@@ -74,6 +120,7 @@
     window.addEventListener('popstate', loadVisible);
     tabs.forEach(tab => tab.addEventListener('click', loadVisible));
     bar.addEventListener('keydown', loadVisible);
+    filter?.addEventListener('input', loadVisible);
     requestAnimationFrame(loadVisible);
   }
   document.querySelector('#fonts').addEventListener('focusin', event => {
