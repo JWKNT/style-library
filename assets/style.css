@@ -178,9 +178,9 @@
 #font-groups [value=script] + span { font-family:GroupScript,cursive; }
 #font-groups [value=display] + span { font-family:GroupDisplay,serif; }
 @media (max-width:66rem) {
-  #font-groups { grid-template-columns:repeat(3,1fr); }
+  #font-groups { grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); }
   #font-groups label { min-height:2.8rem; }
   #font-groups span { font-size:1.4rem; }
 }
-@media (max-width:36rem) { #font-groups { grid-template-columns:repeat(2,1fr); } }
+
 @media print { #font-groups { display:none; } }
