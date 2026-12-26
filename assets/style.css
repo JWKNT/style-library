@@ -65,8 +65,8 @@
   font:var(--text-ui)/1.45 var(--ui);
 }
 .specimen-controls .sample-control { flex:1 1 24rem; min-width:0; padding:0; }
-.preview-size { display:flex; align-items:center; gap:.75rem; }
-.preview-size input[type=range] { width:clamp(6rem,12vw,12rem); padding:0; border:none; accent-color:var(--ink); cursor:pointer; }
+.preview-size { min-width:0; display:flex; align-items:center; gap:.75rem; }
+.preview-size input[type=range] { min-width:3rem; width:clamp(6rem,12vw,12rem); padding:0; border:none; accent-color:var(--ink); cursor:pointer; }
 .preview-size output { width:5ch; white-space:nowrap; color:var(--ink); font:inherit; font-variant-numeric:tabular-nums; }
 #reset-preview { min-height:var(--control-size); color:inherit; background:none; padding:0; border:0; font:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:.22em; }
 #reset-preview:hover { color:var(--ink); }
