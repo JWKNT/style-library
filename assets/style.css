@@ -216,3 +216,28 @@
   #pinned-face .font-preview { grid-area:2 / 1 / auto / -1; }
 }
 @media print { .pin-face { display:none; } }
+
+/* Direct links leave the tab row and the first complete set of choices in view. */
+#icons, #dropcaps, #fonts { scroll-margin-top: 12rem; }
+@media screen and (min-width:62rem) and (min-height:34rem) {
+  .asset-sizes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin-block: 1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .asset-sizes > span { display: grid; grid-template-rows: 64px 64px auto; }
+  .asset-sizes:has(img) > span { grid-template-rows: 80px 80px auto; }
+  .asset-sizes span span { display: grid; place-items: center; }
+  .asset-sizes span span:nth-child(2) { color: var(--paper); background: var(--ink); }
+  .asset-sizes :is(img,svg) { width: var(--sample-px); height: var(--sample-px); object-fit: contain; }
+  .asset-sizes small { margin-top: .4rem; font: var(--text-meta)/1.5 var(--mono); color: var(--muted-strong); text-align: center; }
+  :root:not([data-theme="dark"]) .asset-sizes span:nth-child(2) > img,
+  :root[data-theme="dark"] .asset-sizes span:first-child > img { filter: invert(1); }
+}
+@media screen and (max-height: 44rem) {
+  #asset-detail { padding-top: .75rem; }
+  #asset-detail figcaption { margin-top: .65rem; }
+  .asset-drawing :is(img, svg) { max-height: min(10rem, 24vh); }
+}

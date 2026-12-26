@@ -61,6 +61,25 @@
   // Show one enlarged copy outside the grid. Downloads and accessible names
   // stay on the original links, including when the user has no script.
   const detail = document.querySelector('#asset-detail');
+  // Compare the actual files at CSS pixel sizes, in both ink directions.
+  // Keep the full grid as the only set of download targets.
+  function sizeSamples(picture, icon) {
+    const samples = document.createDocumentFragment();
+    for (const px of icon ? [16, 24, 32, 48] : [32, 48, 64]) {
+      const pair = document.createElement('span');
+      pair.style.setProperty('--sample-px', px + 'px');
+      const label = document.createElement('small');
+      label.textContent = px + ' px';
+      for (let i = 0; i < 2; i++) {
+        const sample = document.createElement('span');
+        sample.append(picture.cloneNode(true));
+        pair.append(sample);
+      }
+      pair.append(label);
+      samples.append(pair);
+    }
+    return samples;
+  }
   let enlarged;
   function preview(link) {
     if (!detail || enlarged === link) return;
@@ -74,6 +93,7 @@
     const id = link.closest('.icon-item')?.id;
     const caption = link.getAttribute('aria-label').replace(/^Download | SVG$/g, '');
     detail.querySelector('.asset-drawing').replaceChildren(picture);
+    detail.querySelector('.asset-sizes').replaceChildren(sizeSamples(picture, id));
     detail.querySelector('.asset-name').textContent = id ? caption.slice(id.length + 2) : caption;
     detail.querySelector('.asset-code').textContent = id || '';
   }
@@ -93,7 +113,7 @@
     }
     filter.addEventListener('input', firstMatch);
   }
-  const activate = () => {
+  const activate = (moveToStart = false) => {
     const chosen = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
     active = panels[chosen];
     if (filter) {
@@ -109,6 +129,11 @@
       panels[i].hidden = i !== chosen;
     });
     firstMatch();
+    // Keep the first matches below the sticky tabs after switching deep in a list.
+    if (moveToStart === true && active.scrollIntoView &&
+        active.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) {
+      active.scrollIntoView({ block: 'start' });
+    }
   };
   bar.addEventListener('keydown', event => {
     const index = tabs.indexOf(document.activeElement);
@@ -117,12 +142,12 @@
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
     tabs[next].focus();
     history.replaceState(null, '', tabs[next].hash);
-    activate();
+    activate(true);
   });
   tabs.forEach(tab => tab.addEventListener('click', event => {
     event.preventDefault();
     if (location.hash !== tab.hash) history.pushState(null, '', tab.hash);
-    activate();
+    activate(true);
   }));
   window.addEventListener('hashchange', activate);
   window.addEventListener('popstate', activate);
