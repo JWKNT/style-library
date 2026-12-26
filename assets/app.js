@@ -45,6 +45,41 @@
     filter.addEventListener('input', showMatches);
     filter.hidden = false;
   }
+  // Show one enlarged copy outside the grid. Downloads and accessible names
+  // stay on the original links, including when the user has no script.
+  const detail = document.querySelector('#asset-detail');
+  let enlarged;
+  function preview(link) {
+    if (!detail || enlarged === link) return;
+    enlarged?.removeAttribute('data-enlarged');
+    enlarged = link;
+    detail.hidden = !link;
+    if (!link) return;
+    link.setAttribute('data-enlarged', '');
+    const picture = link.querySelector('svg, img').cloneNode(true);
+    picture.removeAttribute('loading');
+    const id = link.closest('.icon-item')?.id;
+    const caption = link.getAttribute('aria-label').replace(/^Download | SVG$/g, '');
+    detail.querySelector('.asset-drawing').replaceChildren(picture);
+    detail.querySelector('.asset-name').textContent = id ? caption.slice(id.length + 2) : caption;
+    detail.querySelector('.asset-code').textContent = id || '';
+  }
+  function firstMatch() {
+    if (!detail) return;
+    preview(active.querySelector('.icon-item:not([hidden]) a, .dropcap-set:not([hidden]) .dropcap-grid a'));
+  }
+  if (detail) {
+    const follow = event => {
+      const link = event.target.closest('.icon-item a, .dropcap-grid a');
+      if (link) preview(link);
+    };
+    for (const panel of panels) {
+      // Scrolling to keyboard focus can fire pointerover under a stationary mouse.
+      panel.addEventListener('pointermove', follow);
+      panel.addEventListener('focusin', follow);
+    }
+    filter.addEventListener('input', firstMatch);
+  }
   const activate = () => {
     const chosen = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
     active = panels[chosen];
@@ -60,6 +95,7 @@
       tab.tabIndex = i === chosen ? 0 : -1;
       panels[i].hidden = i !== chosen;
     });
+    firstMatch();
   };
   bar.addEventListener('keydown', event => {
     const index = tabs.indexOf(document.activeElement);
