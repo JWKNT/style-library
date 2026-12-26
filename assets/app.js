@@ -80,6 +80,26 @@
   document.querySelector('#sample').addEventListener('input', event => {
     document.querySelectorAll('.font-preview').forEach(preview => { preview.textContent = event.target.value || event.target.defaultValue; });
   });
+  const size = document.querySelector('#preview-size');
+  if (size) {
+    const sample = document.querySelector('#sample');
+    const output = document.querySelector('#size-value');
+    const reset = document.querySelector('#reset-preview');
+    const updateSize = () => {
+      panels[0].style.setProperty('--sample-size', size.value / 16 + 'rem');
+      output.value = size.value + ' px';
+      size.setAttribute('aria-valuetext', size.value + ' pixels');
+    };
+    size.closest('label').hidden = reset.hidden = false;
+    size.addEventListener('input', updateSize);
+    reset.addEventListener('click', () => {
+      size.value = size.defaultValue;
+      sample.value = sample.defaultValue;
+      sample.dispatchEvent(new Event('input'));
+      updateSize();
+    });
+    updateSize();
+  }
   const fontItems = [...document.querySelectorAll('.font-item')];
   const loadFont = async item => {
     if (item.dataset.fontStatus === 'loading' || item.dataset.fontStatus === 'loaded') return;
